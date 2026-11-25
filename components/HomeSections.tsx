@@ -1,0 +1,214 @@
+"use client";
+
+import { useRef, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
+import ScrollVelocity from "@/components/ScrollVelocity";
+import CountUp from "@/components/CountUp";
+import CircularGallery from "@/components/CircularGallery";
+import SpotlightCard from "@/components/SpotlightCard";
+import ProductImage from "@/components/ProductImage";
+import { ArrowIcon, ChatIcon, GemIcon, TruckIcon } from "@/components/icons";
+import { SITE, imageUrl } from "@/lib/site";
+import type { ProductSummary } from "@/lib/db";
+
+/* ------------------------------------------------------------------ */
+/* Marquee whose speed + skew follow scroll velocity                    */
+/* ------------------------------------------------------------------ */
+export function StyleMarquee() {
+  const line = SITE.styles.map((s) => `${s} ✦ `).join("");
+  return (
+    <section className="relative overflow-hidden border-y border-white/10 py-6" aria-label="Styles we carry">
+      <ScrollVelocity
+        texts={[line, line]}
+        velocity={45}
+        className="font-display font-medium italic text-gold-grad px-4"
+        parallaxClassName="py-1"
+        scrollerClassName="text-4xl! md:text-6xl! font-normal! md:leading-[1.2]!"
+      />
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* 3D cylinder of collections that rotates as you scroll               */
+/* ------------------------------------------------------------------ */
+export type CategoryInfo = { name: string; count: number; cover: string | null };
+
+export function Collections3D({ cats }: { cats: CategoryInfo[] }) {
+  const ref = useRef<HTMLElement>(null);
+  const n = cats.length;
+  const step = 360 / n;
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
+  const rotation = useSpring(useTransform(scrollYProgress, [0, 1], [0, -(360 - step)]), { stiffness: 90, damping: 24, mass: 0.6 });
+  const active = useTransform(rotation, (r) => Math.round(-r / step));
+
+  return (
+    <section ref={ref} style={{ height: `${n * 55}vh` }} className="relative" aria-label="Collections">
+      <div className="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden">
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_60%,rgba(212,175,55,.10),transparent_60%)]" />
+        <div className="relative z-10 mb-10 text-center md:mb-14">
+          <p className="eyebrow">Explore</p>
+          <h2 className="font-display text-5xl md:text-7xl">Our <span className="italic text-gold-grad">collections</span></h2>
+        </div>
+
+        <div className="relative [perspective:1600px] [--r:250px] md:[--r:400px]">
+          <div className="[transform-style:preserve-3d] [transform:translateZ(calc(var(--r)*-1))]">
+            <motion.div style={{ rotateY: rotation }} className="relative h-[330px] w-[230px] [transform-style:preserve-3d] md:h-[430px] md:w-[300px]">
+              {cats.map((c, i) => <CollectionCard key={c.name} c={c} angle={i * step} rotation={rotation} />)}
+            </motion.div>
+          </div>
+        </div>
+
+        <Dots n={n} active={active} names={cats.map((c) => c.name)} />
+      </div>
+    </section>
+  );
+}
+
+function CollectionCard({ c, angle, rotation }: { c: CategoryInfo; angle: number; rotation: MotionValue<number> }) {
+  // Faces toward the viewer are bright; those turning away dim and blur slightly.
+  const facing = useTransform(rotation, (r) => Math.cos(((angle + r) * Math.PI) / 180));
+  const opacity = useTransform(facing, [-1, 0, 1], [0.15, 0.35, 1]);
+  const filter = useTransform(facing, [-1, 0.6, 1], ["blur(4px) brightness(.5)", "blur(1px) brightness(.75)", "blur(0px) brightness(1)"]);
+  return (
+    <motion.div style={{ opacity, filter, transform: `rotateY(${angle}deg) translateZ(var(--r))` }} className="absolute inset-0">
+      <Link href={`/shop?category=${c.name}`} className="group relative block size-full overflow-hidden rounded-[28px] border border-gold/20 bg-[#120d09] shadow-[0_30px_80px_-30px_rgba(0,0,0,.9)]">
+        <ProductImage src={c.cover} category={c.name} alt={c.name} className="absolute inset-0 size-full transition duration-700 group-hover:scale-110" />
+        <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
+        <span className="absolute inset-x-0 bottom-0 p-6">
+          <span className="text-[10px] tracking-[0.3em] text-gold uppercase">{c.count} {c.count === 1 ? "design" : "designs"}</span>
+          <span className="mt-1 flex items-center justify-between font-display text-3xl md:text-4xl">
+            {c.name}
+            <ArrowIcon className="transition group-hover:translate-x-1" />
+          </span>
+        </span>
+      </Link>
+    </motion.div>
+  );
+}
+
+function Dots({ n, active, names }: { n: number; active: MotionValue<number>; names: string[] }) {
+  const [i, setI] = useState(0);
+  useMotionValueEvent(active, "change", (v) => setI(Math.max(0, Math.min(n - 1, v))));
+  return (
+    <div className="relative z-10 mt-12 flex flex-col items-center gap-3">
+      <motion.p key={i} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} className="text-xs tracking-[0.3em] text-white/50 uppercase">
+        {names[i]}
+      </motion.p>
+      <div className="flex gap-2">
+        {Array.from({ length: n }).map((_, k) => (
+          <span key={k} className={`h-1 rounded-full transition-all duration-500 ${k === i ? "w-8 bg-gold" : "w-2 bg-white/20"}`} />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Banner that swings up from a 3D tilt as it scrolls in               */
+/* ------------------------------------------------------------------ */
+export function BridalBanner({ cover }: { cover: string | null }) {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] });
+  const rotateX = useTransform(scrollYProgress, [0, 1], [38, 0]);
+  const scale = useTransform(scrollYProgress, [0, 1], [0.78, 1]);
+  const radius = useTransform(scrollYProgress, [0, 1], [80, 32]);
+  const imgY = useTransform(scrollYProgress, [0, 1], ["-12%", "0%"]);
+
+  return (
+    <section ref={ref} className="px-4 py-12 md:px-8 md:py-16 [perspective:1400px]">
+      <motion.div style={{ rotateX, scale, borderRadius: radius, transformOrigin: "50% 100%" }}
+        className="relative mx-auto flex min-h-[78svh] max-w-7xl items-end overflow-hidden border border-gold/20 bg-[#120d09]">
+        <motion.div style={{ y: imgY }} className="absolute inset-y-[-8%] right-0 w-full md:w-[58%]">
+          <ProductImage src={cover} category="Sets" alt="" className="size-full opacity-60 md:opacity-90" />
+        </motion.div>
+        <div className="absolute inset-0 bg-gradient-to-r from-[#120d09] via-[#120d09]/70 to-transparent md:via-[#120d09]/40" />
+        <div className="relative max-w-xl p-8 md:p-16">
+          <p className="eyebrow">The bridal edit</p>
+          <h2 className="font-display text-5xl leading-[0.95] md:text-7xl">Made for your <span className="italic text-gold-grad">big day</span></h2>
+          <p className="mt-5 text-white/65">Statement necklace sets, matching jhumkas and bangles — everything for the bride and the bridesmaids.</p>
+          <Link href="/shop?category=Sets" className="btn-gold mt-8 inline-flex items-center gap-2">Shop bridal sets <ArrowIcon /></Link>
+        </div>
+      </motion.div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* WebGL curved gallery (drag / swipe)                                 */
+/* ------------------------------------------------------------------ */
+export function Gallery({ products }: { products: ProductSummary[] }) {
+  const router = useRouter();
+  const [active, setActive] = useState(0);
+  const items = products.map((p) => ({ image: imageUrl(p.photos[0], p.category), text: p.name, alt: p.name }));
+  if (items.length < 3) return null;
+  return (
+    <section className="py-16" aria-label="Gallery">
+      <div className="mx-auto mb-6 flex max-w-7xl items-end justify-between px-6">
+        <div>
+          <p className="eyebrow">The gallery</p>
+          <h2 className="font-display text-5xl md:text-6xl">Drag to <span className="italic text-gold-grad">explore</span></h2>
+        </div>
+        <p className="hidden max-w-xs text-sm text-white/50 md:block">Drag or swipe through the collection. Tap the centre piece to open it.</p>
+      </div>
+      <div className="h-[520px] md:h-[620px]">
+        <CircularGallery
+          items={items}
+          bend={2.2}
+          textColor="#f3e2b0"
+          borderRadius={0.06}
+          font="500 20px Georgia, serif"
+          gap={0.45}
+          scrollEase={0.06}
+          autoScroll={0.6}
+          openOnClick={false}
+          onActiveChange={setActive}
+          onItemClick={(_, i) => i === active && router.push(`/product/${products[i].id}`)}
+        />
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Real numbers from the shop + promises                                */
+/* ------------------------------------------------------------------ */
+export function Stats({ designs, collections, from }: { designs: number; collections: number; from: number }) {
+  const icons = [TruckIcon, GemIcon, ChatIcon];
+  return (
+    <section className="mx-auto max-w-7xl px-6 py-24">
+      <div className="grid gap-10 border-y border-white/10 py-14 md:grid-cols-3">
+        {[
+          { n: designs, label: "Designs in store" },
+          { n: collections, label: "Collections" },
+          { n: from, label: "Prices starting at", prefix: "₹" },
+        ].map((s, i) => (
+          <motion.div key={s.label} initial={{ opacity: 0, y: 30 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}
+            transition={{ delay: i * 0.1, duration: 0.8 }} className="text-center">
+            <div className="font-display text-6xl text-gold-grad md:text-7xl">
+              <CountUp to={s.n} prefix={s.prefix} separator="," duration={2} />
+            </div>
+            <p className="mt-2 text-xs tracking-[0.3em] text-white/45 uppercase">{s.label}</p>
+          </motion.div>
+        ))}
+      </div>
+      <div className="mt-14 grid gap-5 md:grid-cols-3">
+        {SITE.promises.map((p, i) => {
+          const Icon = icons[i % icons.length];
+          return (
+            <motion.div key={p.title} initial={{ opacity: 0, y: 40, rotateX: 20 }} whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+              viewport={{ once: true }} transition={{ delay: i * 0.12, duration: 0.9, ease: [0.16, 1, 0.3, 1] }} style={{ transformPerspective: 900 }}>
+              <SpotlightCard spotlightColor="rgba(212,175,55,.22)" className="h-full">
+                <Icon width={28} height={28} className="text-gold" />
+                <h3 className="mt-5 font-display text-2xl">{p.title}</h3>
+                <p className="mt-2 text-sm text-white/55">{p.text}</p>
+              </SpotlightCard>
+            </motion.div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
