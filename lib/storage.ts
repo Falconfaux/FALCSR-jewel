@@ -5,12 +5,12 @@ import { del, put } from "@vercel/blob";
 export const IMAGE_EXT: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/avif": "avif", "image/gif": "gif" };
 
 // Vercel Blob when BLOB_READ_WRITE_TOKEN is set (production); local data/uploads otherwise (dev).
-const useBlob = () => !!process.env.BLOB_READ_WRITE_TOKEN;
+const blobEnabled = () => !!process.env.BLOB_READ_WRITE_TOKEN;
 
 /** Stores a product photo; returns a full URL (Blob) or a local file name. */
 export async function saveImage(file: File): Promise<string> {
   const name = `${randomBytes(12).toString("hex")}.${IMAGE_EXT[file.type]}`;
-  if (useBlob()) {
+  if (blobEnabled()) {
     const blob = await put(`products/${name}`, file, { access: "public", contentType: file.type });
     return blob.url;
   }
@@ -23,6 +23,6 @@ export async function saveImage(file: File): Promise<string> {
 export async function removeImages(srcs: string[]) {
   const urls = srcs.filter((s) => s.startsWith("https://"));
   const local = srcs.filter((s) => !s.startsWith("https://"));
-  if (urls.length && useBlob()) await del(urls).catch(() => {});
+  if (urls.length && blobEnabled()) await del(urls).catch(() => {});
   await Promise.all(local.map((n) => unlink(`data/uploads/${n}`).catch(() => {})));
 }
