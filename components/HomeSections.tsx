@@ -1,16 +1,20 @@
 "use client";
 
 import { useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import ScrollVelocity from "@/components/ScrollVelocity";
 import CountUp from "@/components/CountUp";
-import CircularGallery from "@/components/CircularGallery";
 import SpotlightCard from "@/components/SpotlightCard";
 import ProductImage from "@/components/ProductImage";
 import { ArrowIcon, ChatIcon, GemIcon, TruckIcon } from "@/components/icons";
 import { SITE, imageUrl } from "@/lib/site";
+import { WhenNear } from "@/components/motion";
+
+// WebGL gallery: its code downloads only when the section scrolls near.
+const CircularGallery = dynamic(() => import("@/components/CircularGallery"), { ssr: false });
 import type { ProductSummary } from "@/lib/db";
 
 /* ------------------------------------------------------------------ */
@@ -45,7 +49,7 @@ export function Collections3D({ cats }: { cats: CategoryInfo[] }) {
   const active = useTransform(rotation, (r) => Math.round(-r / step));
 
   return (
-    <section ref={ref} style={{ height: `${n * 55}vh` }} className="relative" aria-label="Collections">
+    <section ref={ref} style={{ "--n": n } as React.CSSProperties} className="relative h-[calc(var(--n)*38svh)] md:h-[calc(var(--n)*55vh)]" aria-label="Collections">
       <div className="sticky top-0 flex h-[100svh] flex-col items-center justify-center overflow-hidden">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_60%,rgba(212,175,55,.10),transparent_60%)]" />
         <div className="relative z-10 mb-10 text-center md:mb-14">
@@ -71,11 +75,12 @@ function CollectionCard({ c, angle, rotation }: { c: CategoryInfo; angle: number
   // Faces toward the viewer are bright; those turning away dim and blur slightly.
   const facing = useTransform(rotation, (r) => Math.cos(((angle + r) * Math.PI) / 180));
   const opacity = useTransform(facing, [-1, 0, 1], [0.15, 0.35, 1]);
-  const filter = useTransform(facing, [-1, 0.6, 1], ["blur(4px) brightness(.5)", "blur(1px) brightness(.75)", "blur(0px) brightness(1)"]);
+  const pointerEvents = useTransform(facing, (f) => (f > 0.8 ? "auto" : "none"));
   return (
-    <motion.div style={{ opacity, filter, transform: `rotateY(${angle}deg) translateZ(var(--r))` }} className="absolute inset-0">
+    // Opacity only (no per-frame blur filter): blur on six moving cards is too costly for phones.
+    <motion.div style={{ opacity, pointerEvents, transform: `rotateY(${angle}deg) translateZ(var(--r))` }} className="absolute inset-0">
       <Link href={`/shop?category=${c.name}`} className="group relative block size-full overflow-hidden rounded-[28px] border border-gold/20 bg-[#120d09] shadow-[0_30px_80px_-30px_rgba(0,0,0,.9)]">
-        <ProductImage src={c.cover} category={c.name} alt={c.name} className="absolute inset-0 size-full transition duration-700 group-hover:scale-110" />
+        <ProductImage src={c.cover} category={c.name} alt={c.name} className="absolute inset-0 size-full transition duration-700 group-hover:scale-110" sizes="300px" />
         <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
         <span className="absolute inset-x-0 bottom-0 p-6">
           <span className="text-[10px] tracking-[0.3em] text-gold uppercase">{c.count} {c.count === 1 ? "design" : "designs"}</span>
@@ -122,7 +127,7 @@ export function BridalBanner({ cover }: { cover: string | null }) {
       <motion.div style={{ rotateX, scale, borderRadius: radius, transformOrigin: "50% 100%" }}
         className="relative mx-auto flex min-h-[78svh] max-w-7xl items-end overflow-hidden border border-gold/20 bg-[#120d09]">
         <motion.div style={{ y: imgY }} className="absolute inset-y-[-8%] right-0 w-full md:w-[58%]">
-          <ProductImage src={cover} category="Sets" alt="" className="size-full opacity-60 md:opacity-90" />
+          <ProductImage src={cover} category="Sets" alt="" className="size-full opacity-60 md:opacity-90" sizes="(max-width: 768px) 100vw, 60vw" />
         </motion.div>
         <div className="absolute inset-0 bg-gradient-to-r from-[#120d09] via-[#120d09]/70 to-transparent md:via-[#120d09]/40" />
         <div className="relative max-w-xl p-8 md:p-16">
@@ -153,7 +158,7 @@ export function Gallery({ products }: { products: ProductSummary[] }) {
         </div>
         <p className="hidden max-w-xs text-sm text-white/50 md:block">Drag or swipe through the collection. Tap the centre piece to open it.</p>
       </div>
-      <div className="h-[520px] md:h-[620px]">
+      <WhenNear className="h-[460px] md:h-[620px]">
         <CircularGallery
           items={items}
           bend={2.2}
@@ -167,7 +172,7 @@ export function Gallery({ products }: { products: ProductSummary[] }) {
           onActiveChange={setActive}
           onItemClick={(_, i) => i === active && router.push(`/product/${products[i].id}`)}
         />
-      </div>
+      </WhenNear>
     </section>
   );
 }

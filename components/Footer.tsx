@@ -23,8 +23,11 @@ export default function Footer() {
           {SITE.whatsapp && <a href={`https://wa.me/${SITE.whatsapp}`} target="_blank" rel="noreferrer" className="mt-3 inline-block text-sm text-gold hover:underline">Chat on WhatsApp →</a>}
         </div>
       </div>
-      <p aria-hidden className="pointer-events-none mt-16 text-center font-display text-[22vw] leading-[0.8] text-white/[0.03] select-none">Riya</p>
-      <div className="border-t border-white/10 py-6 text-center text-xs text-white/40">
+      {/* Decorative wordmark as SVG, so it isn't treated as low-contrast body text. */}
+      <svg aria-hidden viewBox="0 0 600 170" className="pointer-events-none mx-auto mt-16 block w-[88vw] max-w-6xl select-none">
+        <text x="300" y="140" textAnchor="middle" fontSize="190" className="fill-white/[0.03] font-display">Riya</text>
+      </svg>
+      <div className="border-t border-white/10 py-6 text-center text-xs text-white/55">
         © {SITE.name} · Imitation jewellery — not real gold or silver · Cash on Delivery available
       </div>
     </footer>

@@ -8,15 +8,16 @@
 }
 
 :root { color-scheme: dark; }
-html { background: #0b0908; }
+@keyframes fade-in { from { opacity: 0; } }
+html { background: #0b0908; -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
 body { background: #0b0908; color: #f5efe6; }
 ::selection { background: #d4af37; color: #000; }
 
 /* film grain for a richer, less "flat digital" surface */
-body::after {
+@media (pointer: fine) { body::after {
   content: ""; position: fixed; inset: 0; z-index: 100; pointer-events: none; opacity: .05;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
+} } /* grain is desktop-only: a fixed full-screen layer costs repaints while scrolling on phones */
 
 ::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-track { background: #0b0908; }
@@ -35,9 +36,10 @@ body::after {
   }
   .btn-gold:hover:not(:disabled) { box-shadow: 0 16px 50px -10px rgba(212, 175, 55, .75), inset 0 1px 0 rgba(255, 255, 255, .6); filter: brightness(1.06); }
   .btn-ghost { @apply rounded-full border border-white/20 px-5 py-2.5 text-center transition hover:border-gold hover:text-gold; }
+  .btn-gold:active:not(:disabled), .btn-ghost:active, .chip:active, .nav-icon:active { transform: scale(0.96); }
   .chip { @apply rounded-full border border-white/15 px-4 py-1.5 text-sm text-white/75 transition hover:border-gold/60 hover:text-gold; }
   .chip-on { @apply border-gold bg-gold/10 text-gold; }
-  .nav-icon { @apply grid size-10 place-items-center rounded-full text-white/80 transition hover:bg-white/[0.07] hover:text-white; }
+  .nav-icon { @apply grid size-11 place-items-center lg:size-10 rounded-full text-white/80 transition hover:bg-white/[0.07] hover:text-white; }
   .input { @apply w-full rounded-xl border border-white/12 bg-white/[0.04] px-4 py-3 outline-none transition placeholder:text-white/35 focus:border-gold/70 focus:bg-white/[0.06]; }
   .card { @apply rounded-3xl border border-white/10 bg-white/[0.03]; }
   .label { @apply mb-1.5 block text-xs tracking-wider text-white/55 uppercase; }

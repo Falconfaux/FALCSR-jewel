@@ -71,14 +71,14 @@ function Panel() {
           </div>
         )}
 
-        <p className="px-5 pt-4 pb-2 text-[10px] tracking-[0.3em] text-white/40 uppercase">{q ? `${results.length} results` : "Popular right now"}</p>
+        <p className="px-5 pt-4 pb-2 text-[10px] tracking-[0.3em] text-white/60 uppercase">{q ? `${results.length} results` : "Popular right now"}</p>
         <ul className="max-h-[50vh] overflow-y-auto px-2 pb-3" data-lenis-prevent>
           {!catalog && Array.from({ length: 3 }).map((_, i) => <li key={i} className="m-2 h-16 animate-pulse rounded-2xl bg-white/5" />)}
           {results.map((p, i) => (
             <li key={p.id}>
               <button onMouseEnter={() => setActive(i)} onClick={() => go(`/product/${p.id}`)}
                 className={`flex w-full items-center gap-4 rounded-2xl p-2.5 text-left transition ${active === i ? "bg-white/[0.06]" : ""}`}>
-                <ProductImage src={p.photos[0]} category={p.category} alt="" className="size-14 rounded-xl" />
+                <ProductImage src={p.photos[0]} category={p.category} alt="" className="size-14 rounded-xl" sizes="56px" />
                 <span className="flex-1">
                   <span className="block">{p.name}</span>
                   <span className="text-xs text-white/45">{p.category}</span>

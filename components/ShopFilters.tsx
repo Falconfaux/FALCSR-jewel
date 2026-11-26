@@ -61,7 +61,7 @@ export default function ShopFilters({ params, count }: { params: ShopParams; cou
         <div className="ml-auto flex items-center gap-3">
           <span className="text-sm text-white/45">{count} {count === 1 ? "piece" : "pieces"}</span>
           <select value={params.sort ?? "featured"} onChange={(e) => update({ sort: e.target.value === "featured" ? undefined : e.target.value })}
-            className="input w-auto cursor-pointer rounded-full py-2.5 text-sm" aria-label="Sort">
+            className="input w-auto cursor-pointer rounded-full py-2.5 text-base md:text-sm" aria-label="Sort">
             {Object.entries(SORTS).map(([v, l]) => <option key={v} value={v} className="bg-[#120d09]">{l}</option>)}
           </select>
         </div>

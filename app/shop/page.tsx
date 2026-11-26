@@ -46,9 +46,12 @@ export default async function Shop({ searchParams }: PageProps<"/shop">) {
       </header>
       <ShopFilters params={params} count={products.length} />
       {products.length ? (
-        <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
-          {products.map((p, i) => <Reveal key={p.id} i={i}><ProductCard p={p} eager={i < 4} /></Reveal>)}
-        </div>
+        <section className="mt-10" aria-labelledby="products-heading">
+          <h2 id="products-heading" className="sr-only">Products</h2>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:grid-cols-3 md:gap-x-6 lg:grid-cols-4">
+            {products.map((p, i) => <Reveal key={p.id} i={i} instant={i < 4}><ProductCard p={p} eager={i < 2} /></Reveal>)}
+          </div>
+        </section>
       ) : (
         <div className="py-24 text-center">
           <p className="font-display text-3xl">Nothing matches those filters</p>

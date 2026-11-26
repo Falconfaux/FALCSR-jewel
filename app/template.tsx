@@ -2,10 +2,10 @@
 
 import { motion } from "motion/react";
 
-/** Soft page transition on every navigation. */
+/** Soft page transition on every navigation. Transform only — content is visible from the first frame (no LCP delay). */
 export default function Template({ children }: { children: React.ReactNode }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 18, filter: "blur(6px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+    <motion.div initial={{ y: 14 }} animate={{ y: 0 }}
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}>
       {children}
     </motion.div>

@@ -50,7 +50,7 @@ function Contents() {
   return (
     <>
       <header className="flex items-center justify-between border-b border-white/10 px-6 py-5">
-        <h2 className="font-display text-3xl">Your bag <span className="text-base text-white/40">({count})</span></h2>
+        <h2 className="font-display text-3xl">Your bag <span className="text-base text-white/55">({count})</span></h2>
         <button onClick={close} className="nav-icon" aria-label="Close bag"><CloseIcon /></button>
       </header>
 
@@ -72,7 +72,7 @@ function Contents() {
               {items.map((i) => (
                 <motion.li key={i.id} layout exit={{ opacity: 0, x: 60, height: 0 }} className="flex gap-4 py-5">
                   <Link href={`/product/${i.id}`} onClick={close} className="shrink-0 overflow-hidden rounded-xl">
-                    <ProductImage src={i.photos[0]} category={i.category} alt={i.name} className="h-24 w-20" />
+                    <ProductImage src={i.photos[0]} category={i.category} alt={i.name} className="h-24 w-20" sizes="80px" />
                   </Link>
                   <div className="flex flex-1 flex-col">
                     <div className="flex justify-between gap-2">
@@ -94,7 +94,7 @@ function Contents() {
       </div>
 
       {lines.length > 0 && (
-        <footer className="space-y-4 border-t border-white/10 bg-white/[0.02] px-6 py-6">
+        <footer className="space-y-4 border-t border-white/10 bg-white/[0.02] px-6 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
           <div className="flex items-baseline justify-between">
             <span className="text-white/60">Subtotal</span>
             <span className="font-display text-3xl text-gold">{rupees(total)}</span>

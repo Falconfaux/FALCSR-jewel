@@ -1,12 +1,13 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { motion, useMotionTemplate, useMotionValue, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 /** Rises into place with a 3D tilt as it scrolls into view. */
-export function Reveal({ children, i = 0, className = "", y = 70 }: { children: ReactNode; i?: number; className?: string; y?: number }) {
+export function Reveal({ children, i = 0, className = "", y = 70, instant }: { children: ReactNode; i?: number; className?: string; y?: number; instant?: boolean }) {
+  if (instant) return <div className={className}>{children}</div>; // above the fold: paint immediately
   return (
     <motion.div
       className={className}
@@ -67,7 +68,7 @@ export function ScrollWords({ text, className = "" }: { text: string; className?
 }
 
 function Word({ children, progress, range }: { children: string; progress: MotionValue<number>; range: [number, number] }) {
-  const opacity = useTransform(progress, range, [0.12, 1]);
+  const opacity = useTransform(progress, range, [0.2, 1]);
   const y = useTransform(progress, range, [8, 0]);
   const gold = children.startsWith("*");
   return (
@@ -87,4 +88,46 @@ export function Parallax({ children, speed = 0.2, className = "" }: { children: 
       <motion.div style={{ y }} className="size-full">{children}</motion.div>
     </div>
   );
+}
+
+/** True once the browser is idle after load — use to start heavy, non-essential work (3D, WebGL). */
+export function useIdle(timeout = 2500) {
+  const [idle, setIdle] = useState(false);
+  useEffect(() => {
+    const ric = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 200));
+    const cancel = window.cancelIdleCallback ?? window.clearTimeout;
+    let id = 0;
+    const start = () => { id = ric(() => setIdle(true), { timeout }); };
+    if (document.readyState === "complete") start();
+    else window.addEventListener("load", start, { once: true });
+    return () => { window.removeEventListener("load", start); cancel(id); };
+  }, [timeout]);
+  return idle;
+}
+
+/** Phones, weak CPUs and data-saver mode get a lighter experience. (false on the server.) */
+const isLowPower = () => {
+  const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number };
+  return (
+    matchMedia("(max-width: 767px), (pointer: coarse)").matches ||
+    !!nav.connection?.saveData ||
+    (nav.hardwareConcurrency ?? 8) <= 4 ||
+    (nav.deviceMemory ?? 8) <= 4
+  );
+};
+const noSubscribe = () => () => {};
+export function useLowPower() {
+  return useSyncExternalStore(noSubscribe, isLowPower, () => false);
+}
+
+/** Renders children only once the placeholder scrolls near the viewport. */
+export function WhenNear({ children, className = "", margin = "400px" }: { children: ReactNode; className?: string; margin?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [near, setNear] = useState(false);
+  useEffect(() => {
+    const io = new IntersectionObserver(([e]) => e.isIntersecting && (setNear(true), io.disconnect()), { rootMargin: margin });
+    io.observe(ref.current!);
+    return () => io.disconnect();
+  }, [margin]);
+  return <div ref={ref} className={className}>{near ? children : null}</div>;
 }

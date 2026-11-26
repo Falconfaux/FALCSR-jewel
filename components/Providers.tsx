@@ -14,7 +14,8 @@ export default function Providers() {
   const locked = cart || search || menu;
 
   useEffect(() => {
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Phones keep native momentum scrolling (smoother and cheaper than JS smoothing).
+    if (matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)").matches) return;
     lenis = new Lenis({ autoRaf: true, lerp: 0.09, anchors: true });
     return () => {
       lenis?.destroy();
@@ -49,7 +50,7 @@ function RouteReset() {
 function Toaster() {
   const list = toasts.use();
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-6 z-[90] flex flex-col items-center gap-2 px-4" aria-live="polite">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-[90] flex flex-col items-center gap-2 px-4 lg:bottom-6" aria-live="polite">
       <AnimatePresence>
         {list.map((t) => (
           <motion.div key={t.id} layout initial={{ opacity: 0, y: 24, scale: 0.95 }} animate={{ opacity: 1, y: 0, scale: 1 }}

@@ -36,7 +36,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[id]">
 
   return (
     <div className="page">
-      <nav className="mb-8 flex gap-2 text-xs tracking-wider text-white/40 uppercase" aria-label="Breadcrumb">
+      <nav className="mb-8 flex gap-2 text-xs tracking-wider text-white/60 uppercase max-md:mb-5" aria-label="Breadcrumb">
         <Link href="/shop" className="hover:text-gold">Shop</Link>/
         <Link href={`/shop?category=${p.category}`} className="hover:text-gold">{p.category}</Link>/
         <span className="truncate text-white/70">{p.name}</span>
@@ -52,7 +52,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[id]">
             <span className="font-display text-4xl text-gold-grad">{rupees(p.price)}</span>
             {off > 0 && (
               <>
-                <s className="text-lg text-white/35">{rupees(p.mrp!)}</s>
+                <s className="text-lg text-white/55">{rupees(p.mrp!)}</s>
                 <span className="rounded-full bg-gold/15 px-3 py-1 text-xs text-gold">Save {off}%</span>
               </>
             )}

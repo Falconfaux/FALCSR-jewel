@@ -4,14 +4,16 @@ import { useRef } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "motion/react";
-import Aurora from "@/components/Aurora";
 import BlurText from "@/components/BlurText";
 import ShinyText from "@/components/ShinyText";
 import Magnet from "@/components/Magnet";
 import { ArrowIcon } from "@/components/icons";
+import { useIdle, useLowPower } from "@/components/motion";
 import { SITE } from "@/lib/site";
 
+// Both are WebGL and load only after the page is idle, so they never hold up the first paint.
 const Ring3D = dynamic(() => import("@/components/Ring3D"), { ssr: false });
+const Aurora = dynamic(() => import("@/components/Aurora"), { ssr: false });
 
 export default function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -22,14 +24,17 @@ export default function Hero() {
   const y = useTransform(scrollYProgress, [0, 1], [0, -80]);
   const opacity = useTransform(scrollYProgress, [0, 0.75], [1, 0]);
   const auroraOpacity = useTransform(scrollYProgress, [0, 1], [0.55, 0]);
+  const idle = useIdle();
+  const lowPower = useLowPower();
 
   return (
     <section ref={ref} className="relative isolate h-[100svh] min-h-[680px] overflow-hidden">
-      <motion.div style={{ opacity: auroraOpacity }} className="absolute inset-0 -z-20">
-        <Aurora colorStops={["#5c430f", "#d4af37", "#7a2433"]} amplitude={0.9} blend={0.65} speed={0.5} />
+      {/* Static aurora-like glow: what phones get, and what desktop shows until the live shader loads. */}
+      <motion.div style={{ opacity: auroraOpacity }} className="absolute inset-0 -z-20 bg-[radial-gradient(60%_50%_at_30%_20%,rgba(212,175,55,.55),transparent_70%),radial-gradient(50%_45%_at_85%_15%,rgba(122,36,51,.7),transparent_70%),radial-gradient(70%_40%_at_60%_0%,rgba(92,67,15,.9),transparent_70%)]">
+        {idle && !lowPower && <Aurora colorStops={["#5c430f", "#d4af37", "#7a2433"]} amplitude={0.9} blend={0.65} speed={0.5} />}
       </motion.div>
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_70%_45%,rgba(212,175,55,.12),transparent_55%),linear-gradient(to_bottom,transparent_60%,#0b0908)]" />
-      <div className="absolute inset-0 -z-10 max-md:opacity-60"><Ring3D /></div>
+      {idle && <div className="absolute inset-0 -z-10 animate-[fade-in_1.2s_ease-out] max-md:opacity-60"><Ring3D /></div>}
 
       <motion.div
         style={{ rotateX, scale, y, opacity, transformPerspective: 1200, transformOrigin: "50% 100%" }}
@@ -47,12 +52,12 @@ export default function Hero() {
             <BlurText text="turns heads." animateBy="words" direction="top" delay={160} className="block italic text-gold-grad" />
           </h1>
 
-          <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.9 }}
+          <motion.p initial={{ y: 16 }} animate={{ y: 0 }} transition={{ delay: 0.3, duration: 0.9 }}
             className="mt-6 max-w-lg text-lg leading-relaxed text-white/65">
             Kundan, temple, polki and American-diamond designs — the look of fine jewellery at a price you&apos;ll love.
           </motion.p>
 
-          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1.1, duration: 0.9 }}
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.9 }}
             className="mt-9 flex flex-wrap items-center gap-4">
             <Magnet padding={60} magnetStrength={4}>
               <Link href="/shop" className="btn-gold group inline-flex items-center gap-2 px-8 py-4">

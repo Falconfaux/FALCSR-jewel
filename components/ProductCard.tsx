@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { motion } from "motion/react";
 import ProductImage from "@/components/ProductImage";
-import { HeartIcon, PlusIcon } from "@/components/icons";
+import { BagIcon, HeartIcon, PlusIcon } from "@/components/icons";
 import { Tilt } from "@/components/motion";
 import type { ProductSummary } from "@/lib/db";
 import { discount, rupees } from "@/lib/site";
@@ -32,26 +32,34 @@ export default function ProductCard({ p, eager }: { p: ProductSummary; eager?: b
               {p.stock > 0 && p.stock <= 3 && <span className="rounded-full bg-black/60 px-2.5 py-1 text-[10px] tracking-wider text-amber-200 backdrop-blur">ONLY {p.stock} LEFT</span>}
             </span>
             <motion.button whileTap={{ scale: 0.8 }} onClick={() => toggleWish(p)}
-              className={`pointer-events-auto grid size-9 place-items-center rounded-full backdrop-blur-md transition ${wished ? "bg-gold text-black" : "bg-black/40 text-white hover:bg-black/60"}`}
+              className={`pointer-events-auto grid size-11 place-items-center lg:size-9 rounded-full backdrop-blur-md transition ${wished ? "bg-gold text-black" : "bg-black/40 text-white hover:bg-black/60"}`}
               aria-label={wished ? "Remove from wishlist" : "Save to wishlist"} aria-pressed={wished}>
               <HeartIcon width={16} height={16} fill={wished ? "currentColor" : "none"} />
             </motion.button>
           </div>
 
           {p.stock > 0 && (
-            <button onClick={() => addToCart(p)}
-              className="absolute inset-x-3 bottom-3 flex translate-y-[130%] items-center justify-center gap-2 rounded-full bg-white/90 py-2.5 text-sm font-medium text-black backdrop-blur transition duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:translate-y-0 hover:bg-gold [transform-style:preserve-3d] max-lg:translate-y-0 max-lg:bg-white/80 max-lg:py-2 max-lg:text-xs">
-              <PlusIcon width={16} height={16} /> Add to bag
-            </button>
+            <>
+              {/* Desktop: full-width button slides up on hover. */}
+              <button onClick={() => addToCart(p)}
+                className="absolute inset-x-3 bottom-3 hidden translate-y-[130%] items-center justify-center gap-2 rounded-full bg-white/90 py-2.5 text-sm font-medium text-black backdrop-blur transition duration-500 ease-[cubic-bezier(.16,1,.3,1)] group-hover:translate-y-0 hover:bg-gold lg:flex">
+                <PlusIcon width={16} height={16} /> Add to bag
+              </button>
+              {/* Touch: compact round button that keeps the photo visible. */}
+              <motion.button whileTap={{ scale: 0.85 }} onClick={() => addToCart(p)} aria-label={`Add ${p.name} to bag`}
+                className="absolute right-2.5 bottom-2.5 grid size-11 place-items-center rounded-full bg-gold text-black shadow-lg shadow-black/40 lg:hidden">
+                <BagIcon width={18} height={18} />
+              </motion.button>
+            </>
           )}
         </div>
       </Tilt>
       <Link href={`/product/${p.id}`} className="mt-4 block space-y-1 px-1">
-        <p className="text-[10px] tracking-[0.25em] text-white/40 uppercase">{p.category}</p>
-        <h3 className="font-display text-xl leading-tight transition group-hover:text-gold">{p.name}</h3>
+        <p className="text-[10px] tracking-[0.25em] text-white/60 uppercase">{p.category}</p>
+        <h3 className="font-display text-lg leading-tight transition group-hover:text-gold md:text-xl">{p.name}</h3>
         <p className="flex items-baseline gap-2">
           <span className="text-gold">{rupees(p.price)}</span>
-          {off > 0 && <s className="text-sm text-white/35">{rupees(p.mrp!)}</s>}
+          {off > 0 && <s className="text-sm text-white/55">{rupees(p.mrp!)}</s>}
         </p>
       </Link>
     </div>

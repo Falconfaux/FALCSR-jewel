@@ -8,25 +8,30 @@ import * as THREE from "three";
 const GOLD = { color: "#f3c766", metalness: 1, roughness: 0.16, envMapIntensity: 1.7 } as const;
 
 /** Brilliant-cut gem: table on top, crown, girdle, pavilion to a point. */
-function Gem() {
+function Gem({ lite }: { lite: boolean }) {
   const geometry = useMemo(() => {
     const profile = [[0, 0.14], [0.17, 0.14], [0.31, 0.04], [0.31, 0.0], [0, -0.28]].map(([x, y]) => new THREE.Vector2(x, y));
     return new THREE.LatheGeometry(profile, 16);
   }, []);
   return (
     <mesh geometry={geometry}>
-      <meshPhysicalMaterial color="#fff4f6" metalness={0} roughness={0} transmission={1} thickness={0.7} ior={2.4}
-        iridescence={1} iridescenceIOR={1.7} clearcoat={1} envMapIntensity={3.2} flatShading />
+      {lite ? (
+        // Phones: no transmission (it renders the whole scene a second time) — a faceted mirror reads as a gem anyway.
+        <meshStandardMaterial color="#fff0f4" metalness={0.6} roughness={0.05} envMapIntensity={3} flatShading />
+      ) : (
+        <meshPhysicalMaterial color="#fff4f6" metalness={0} roughness={0} transmission={1} thickness={0.7} ior={2.4}
+          iridescence={1} iridescenceIOR={1.7} clearcoat={1} envMapIntensity={3.2} flatShading />
+      )}
     </mesh>
   );
 }
 
-function Ring() {
+function Ring({ lite }: { lite: boolean }) {
   return (
     <group>
       {/* band: a torus stretched along its tube to look like a flat-sided ring */}
       <mesh scale={[1, 1, 2.3]}>
-        <torusGeometry args={[1, 0.085, 64, 220]} />
+        <torusGeometry args={lite ? [1, 0.085, 32, 120] : [1, 0.085, 64, 220]} />
         <meshStandardMaterial {...GOLD} />
       </mesh>
       {/* setting */}
@@ -44,7 +49,7 @@ function Ring() {
             </mesh>
           );
         })}
-        <group position={[0, 0.33, 0]}><Gem /></group>
+        <group position={[0, 0.33, 0]}><Gem lite={lite} /></group>
       </group>
       {/* accent stones along the band */}
       {[-0.5, -0.25, 0.25, 0.5].map((t) => (
@@ -74,10 +79,10 @@ function Scene({ compact }: { compact: boolean }) {
   return (
     <>
       <Float speed={1.4} rotationIntensity={0.25} floatIntensity={0.7}>
-        <group ref={ref}><Ring /></group>
+        <group ref={ref}><Ring lite={compact} /></group>
       </Float>
-      <Sparkles count={compact ? 40 : 80} scale={[8, 5, 3]} size={2.4} speed={0.35} color="#f6d77a" opacity={0.9} />
-      <Environment resolution={256} frames={1}>
+      <Sparkles count={compact ? 24 : 80} scale={[8, 5, 3]} size={2.4} speed={0.35} color="#f6d77a" opacity={0.9} />
+      <Environment resolution={compact ? 64 : 256} frames={1}>
         <Lightformer form="rect" intensity={5} position={[0, 4, -1]} scale={[10, 2, 1]} target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={2.5} position={[-5, 1, 2]} scale={[8, 3, 1]} color="#fff1d0" target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={2.5} position={[5, 0, 2]} scale={[8, 3, 1]} target={[0, 0, 0]} />
@@ -106,7 +111,7 @@ export default function Ring3D() {
   return (
     <div ref={wrap} className="absolute inset-0">
       <Canvas
-        dpr={[1, compact ? 1.5 : 2]}
+        dpr={[1, compact ? 1.25 : 2]}
         camera={{ position: [0, 0, 6], fov: 35 }}
         gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
         frameloop={visible ? "always" : "never"}

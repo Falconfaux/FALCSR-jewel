@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { setOrderStatus } from "@/app/actions";
-import { ORDER_STATUSES, rupees } from "@/lib/site";
+import { ORDER_STATUSES, SITE, rupees } from "@/lib/site";
+import { PhoneIcon, WhatsAppIcon } from "@/components/icons";
+
+// Indian 10-digit mobile numbers need the 91 country code for wa.me links.
+const waNumber = (phone: string) => {
+  const d = phone.replace(/\D/g, "");
+  return d.length === 10 ? `91${d}` : d.replace(/^0+/, "");
+};
 import OrderList from "@/components/OrderList";
 import { requireAdmin } from "@/lib/auth";
 import { dbRead, type Order, type OrderItem } from "@/lib/db";
@@ -39,13 +46,19 @@ export default async function AdminOrders({ searchParams }: PageProps<"/admin">)
         orders={orders}
         items={items}
         actions={(o) => (
-          <form action={setOrderStatus} className="mt-3 flex gap-2">
-            <input type="hidden" name="id" value={o.id} />
-            <select name="status" defaultValue={o.status} className="input w-auto py-2! capitalize">
-              {ORDER_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
-            </select>
-            <button className="chip">Update</button>
-          </form>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            <form action={setOrderStatus} className="flex gap-2">
+              <input type="hidden" name="id" value={o.id} />
+              <select name="status" defaultValue={o.status} className="input w-auto py-2! text-base capitalize md:text-sm">
+                {ORDER_STATUSES.map((st) => <option key={st} value={st}>{st}</option>)}
+              </select>
+              <button className="chip">Update</button>
+            </form>
+            {/* One tap to confirm a Cash on Delivery order with the customer. */}
+            <a href={`tel:${o.phone.replace(/[^\d+]/g, "")}`} className="chip inline-flex items-center gap-1.5"><PhoneIcon width={16} /> Call</a>
+            <a href={`https://wa.me/${waNumber(o.phone)}?text=${encodeURIComponent(`Hi ${o.name}, this is ${SITE.name} about your order #${o.id} (${rupees(o.total)}). `)}`}
+              target="_blank" rel="noreferrer" className="chip inline-flex items-center gap-1.5 text-[#5ce08f]!"><WhatsAppIcon width={16} /> WhatsApp</a>
+          </div>
         )}
       />
     </div>

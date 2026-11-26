@@ -10,6 +10,7 @@ import { cart, ui, wishlist } from "@/lib/store";
 import { BagIcon, ChevronIcon, HeartIcon, InstagramIcon, SearchIcon, UserIcon, WhatsAppIcon } from "@/components/icons";
 import SearchOverlay from "@/components/SearchOverlay";
 import CartDrawer from "@/components/CartDrawer";
+import TabBar from "@/components/TabBar";
 
 export type NavUser = { name: string; isAdmin: boolean } | null | undefined; // undefined = still loading
 
@@ -58,7 +59,7 @@ export default function Navbar({ user }: { user: NavUser }) {
       <motion.header
         animate={{ y: hidden && !menu ? "-110%" : "0%" }}
         transition={{ type: "spring", stiffness: 260, damping: 32 }}
-        className="fixed inset-x-0 top-0 z-50"
+        className="fixed inset-x-0 top-0 z-50 pt-[env(safe-area-inset-top)]"
       >
         {/* announcement */}
         <motion.div
@@ -91,12 +92,11 @@ export default function Navbar({ user }: { user: NavUser }) {
             </Suspense>
 
             <div className="ml-auto flex items-center gap-0.5 lg:ml-0">
-              <button onClick={() => open("search")} className="nav-icon group hidden w-auto gap-2 px-3 sm:flex" aria-label="Search">
+              <button onClick={() => open("search")} className="nav-icon group hidden w-auto gap-2 px-3 lg:flex" aria-label="Search">
                 <SearchIcon />
                 <kbd className="hidden rounded border border-white/15 px-1.5 text-[10px] text-white/50 xl:inline">⌘K</kbd>
               </button>
-              <button onClick={() => open("search")} className="nav-icon sm:hidden" aria-label="Search"><SearchIcon /></button>
-              <Link href="/wishlist" className="nav-icon relative" aria-label="Wishlist"><HeartIcon /><Badge store="wishlist" /></Link>
+              <Link href="/wishlist" className="nav-icon relative max-lg:hidden" aria-label="Wishlist"><HeartIcon /><Badge store="wishlist" /></Link>
               <button onClick={() => open("cart")} className="nav-icon relative" aria-label="Open bag"><BagIcon /><Badge store="cart" /></button>
               <AccountMenu user={user} />
               <button onClick={() => open("menu", !menu)} className="nav-icon lg:hidden" aria-label="Menu" aria-expanded={menu}>
@@ -113,6 +113,7 @@ export default function Navbar({ user }: { user: NavUser }) {
       </motion.header>
 
       <MobileMenu user={user} />
+      <TabBar />
       <SearchOverlay />
       <CartDrawer />
     </>
@@ -264,7 +265,7 @@ function MobileMenu({ user }: { user: NavUser }) {
         <motion.div
           initial={{ clipPath: "circle(0% at 100% 0%)" }} animate={{ clipPath: "circle(150% at 100% 0%)" }} exit={{ clipPath: "circle(0% at 100% 0%)" }}
           transition={{ duration: 0.7, ease: [0.76, 0, 0.24, 1] }}
-          className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-[#0b0908]/97 px-6 pt-28 pb-10 backdrop-blur-xl lg:hidden"
+          className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-[#0b0908]/97 px-6 pt-[calc(7rem+env(safe-area-inset-top))] pb-[calc(6rem+env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden"
           data-lenis-prevent
         >
           <ul className="space-y-1">
@@ -278,7 +279,7 @@ function MobileMenu({ user }: { user: NavUser }) {
             ))}
           </ul>
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }} className="mt-10">
-            <p className="mb-3 text-[10px] tracking-[0.3em] text-white/40 uppercase">Collections</p>
+            <p className="mb-3 text-[10px] tracking-[0.3em] text-white/60 uppercase">Collections</p>
             <div className="flex flex-wrap gap-2">
               {CATEGORIES.map((c) => (
                 <Link key={c} href={`/shop?category=${c}`} onClick={() => open("menu", false)} className="chip">{c}</Link>

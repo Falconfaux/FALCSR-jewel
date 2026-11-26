@@ -41,12 +41,12 @@ export default function Checkout({ loggedIn }: { loggedIn: boolean }) {
           {items?.map((i) => (
             <motion.li key={i.id} layout exit={{ opacity: 0, x: -40 }} className="flex gap-5 py-6">
               <Link href={`/product/${i.id}`} className="shrink-0 overflow-hidden rounded-2xl">
-                <ProductImage src={i.photos[0]} category={i.category} alt={i.name} className="h-32 w-26" />
+                <ProductImage src={i.photos[0]} category={i.category} alt={i.name} className="h-32 w-26" sizes="104px" />
               </Link>
               <div className="flex flex-1 flex-col">
                 <div className="flex justify-between gap-4">
                   <div>
-                    <p className="text-[10px] tracking-[0.25em] text-white/40 uppercase">{i.category}</p>
+                    <p className="text-[10px] tracking-[0.25em] text-white/60 uppercase">{i.category}</p>
                     <Link href={`/product/${i.id}`} className="font-display text-2xl hover:text-gold">{i.name}</Link>
                   </div>
                   <span className="text-lg text-gold">{rupees(i.price * i.qty)}</span>
@@ -84,7 +84,7 @@ export default function Checkout({ loggedIn }: { loggedIn: boolean }) {
             <button disabled={pending || !items || problem} className="btn-gold w-full py-4">
               {pending ? "Placing your order…" : `Place order · ${rupees(total)}`}
             </button>
-            <p className="text-center text-xs text-white/40">We&apos;ll call to confirm before dispatch. Pay in cash when it arrives.</p>
+            <p className="text-center text-xs text-white/55">We&apos;ll call to confirm before dispatch. Pay in cash when it arrives.</p>
           </>
         ) : (
           <>
