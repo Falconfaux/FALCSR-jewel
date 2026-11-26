@@ -61,7 +61,7 @@ export default function Home() {
           text="Every piece is chosen to make you feel *radiant* — at weddings, festivals and every day in between — without the price of *gold.*"
         />
       </section>
-      <Suspense fallback={<div className="h-[60svh]" />}><ShopSections /></Suspense>
+      <Suspense fallback={<div className="h-[100svh]" />}><ShopSections /></Suspense>
     </>
   );
 }
