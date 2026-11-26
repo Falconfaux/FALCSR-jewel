@@ -4,7 +4,6 @@ import { useRef } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion, useScroll, useTransform } from "motion/react";
-import BlurText from "@/components/BlurText";
 import ShinyText from "@/components/ShinyText";
 import Magnet from "@/components/Magnet";
 import { ArrowIcon } from "@/components/icons";
@@ -48,8 +47,9 @@ export default function Hero() {
           </motion.div>
 
           <h1 className="font-display text-[clamp(3rem,8vw,6.5rem)] leading-[0.95] tracking-tight">
-            <BlurText text="Jewellery that" animateBy="words" direction="top" delay={110} className="block" />
-            <BlurText text="turns heads." animateBy="words" direction="top" delay={160} className="block italic text-gold-grad" />
+            {/* Blur-in done in CSS so it starts on the first frame, not after JavaScript loads (this is the LCP text). */}
+            <BlurWords text="Jewellery that" className="block" />
+            <BlurWords text="turns heads." start={2} className="block italic" wordClassName="text-gold-grad" />
           </h1>
 
           <motion.p initial={{ y: 16 }} animate={{ y: 0 }} transition={{ delay: 0.3, duration: 0.9 }}
@@ -78,5 +78,16 @@ export default function Hero() {
         </span>
       </motion.div>
     </section>
+  );
+}
+
+// The gradient goes on each word: background-clip:text on a parent does not paint through animated children.
+function BlurWords({ text, start = 0, className = "", wordClassName = "" }: { text: string; start?: number; className?: string; wordClassName?: string }) {
+  return (
+    <span className={className}>
+      {text.split(" ").map((w, i) => (
+        <span key={i} className={`blur-word ${wordClassName}`} style={{ animationDelay: `${(start + i) * 0.12}s` }}>{w} </span>
+      ))}
+    </span>
   );
 }
