@@ -5,6 +5,7 @@ import { getUser } from "@/lib/auth";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Providers from "@/components/Providers";
+import Sparkle from "@/components/Sparkle";
 import { SITE } from "@/lib/site";
 import "./globals.css";
 
@@ -28,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${heading.variable} ${body.variable} antialiased`}>
       <body className="flex min-h-svh flex-col font-sans max-lg:pb-[calc(4rem+env(safe-area-inset-bottom))]">
         <Suspense fallback={<Navbar user={undefined} />}><NavWithUser /></Suspense>
-        <main className="flex-1">{children}</main>
+        <main className="flex flex-1 flex-col"><Sparkle>{children}</Sparkle></main>
         <Footer />
         <Providers />
       </body>

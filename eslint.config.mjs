@@ -8,8 +8,10 @@ const eslintConfig = defineConfig([
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Vendored ReactBits components (upstream code).
-    "components/Aurora.tsx", "components/ShinyText.tsx", "components/SpotlightCard.tsx",
+    "components/Aurora.tsx", "components/ShinyText.tsx",
     "components/ScrollVelocity.tsx", "components/CountUp.tsx", "components/Magnet.tsx", "components/CircularGallery.tsx",
+    "components/RotatingText.tsx", "components/CircularText.tsx", "components/StarBorder.tsx", "components/GradientText.tsx", "components/Silk.tsx",
+    "components/LightRays.tsx", "components/BounceCards.tsx", "components/Counter.tsx", "components/ClickSpark.tsx", "components/ScrollStack.tsx",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

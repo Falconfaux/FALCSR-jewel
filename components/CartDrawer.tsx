@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import ProductImage from "@/components/ProductImage";
 import { BagIcon, CloseIcon, MinusIcon, PlusIcon } from "@/components/icons";
 import { rupees } from "@/lib/site";
+import Money from "@/components/Money";
 import { cart, setQty, ui, useCatalog } from "@/lib/store";
 
 const close = () => ui.set((s) => ({ ...s, cart: false }));
@@ -97,7 +98,7 @@ function Contents() {
         <footer className="space-y-4 border-t border-white/10 bg-white/[0.02] px-6 pt-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
           <div className="flex items-baseline justify-between">
             <span className="text-white/60">Subtotal</span>
-            <span className="font-display text-3xl text-gold">{rupees(total)}</span>
+            <Money value={total} className="font-display text-3xl text-gold" />
           </div>
           <p className="text-xs text-white/45">Cash on Delivery · Final price confirmed at checkout</p>
           <Link href="/cart" onClick={close} className="btn-gold block text-center">Checkout</Link>

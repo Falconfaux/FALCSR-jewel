@@ -5,8 +5,10 @@ import ProductCard from "@/components/ProductCard";
 import { Reveal, ScrollWords } from "@/components/motion";
 import { BridalBanner, Collections3D, Gallery, Stats, StyleMarquee } from "@/components/HomeSections";
 import { ArrowIcon } from "@/components/icons";
-import { CATEGORIES } from "@/lib/site";
+import { CATEGORIES, placeholderFor, thumb } from "@/lib/site";
 import { dbRead, summary, type Product } from "@/lib/db";
+import Gold from "@/components/Gold";
+import { SilkBackdrop } from "@/components/Ambient";
 
 async function ShopSections() {
   const db = await dbRead();
@@ -19,7 +21,11 @@ async function ShopSections() {
     const ps = all.filter((p) => p.category === name);
     return { name, count: ps.length, cover: ps.find((p) => p.photos.length)?.photos[0] ?? null };
   });
-  const bridal = all.find((p) => p.category === "Sets" && p.photos.length);
+  // Fan of bridal photos: Sets first, then other pieces; category art until real photos exist.
+  const withPhotos = [...all.filter((p) => p.category === "Sets"), ...all.filter((p) => p.category !== "Sets")].filter((p) => p.photos.length);
+  const fan = withPhotos.length >= 3
+    ? withPhotos.slice(0, 5).map((p) => thumb(p.photos[0]))
+    : ["Sets", "Necklaces", "Earrings", "Bangles", "Rings"].map(placeholderFor);
 
   return (
     <>
@@ -29,7 +35,7 @@ async function ShopSections() {
         <div className="mb-12 flex flex-wrap items-end justify-between gap-4">
           <div>
             <p className="eyebrow">Handpicked</p>
-            <h2 className="font-display text-5xl md:text-6xl">Featured <span className="italic text-gold-grad">pieces</span></h2>
+            <h2 className="font-display text-5xl md:text-6xl">Featured <Gold>pieces</Gold></h2>
           </div>
           <Link href="/shop" className="group flex items-center gap-2 text-sm text-gold">
             View all <ArrowIcon className="transition group-hover:translate-x-1" />
@@ -42,7 +48,7 @@ async function ShopSections() {
         </div>
       </section>
 
-      <BridalBanner cover={bridal?.photos[0] ?? null} />
+      <BridalBanner images={fan} />
       <Gallery products={all.slice(0, 12)} />
       <Stats designs={all.length} collections={cats.filter((c) => c.count).length} from={all.length ? Math.min(...all.map((p) => p.price)) : 0} />
     </>
@@ -54,7 +60,8 @@ export default function Home() {
     <>
       <Hero />
       <StyleMarquee />
-      <section className="mx-auto max-w-5xl px-6 pt-28 pb-10 md:pt-40 md:pb-16">
+      <section className="relative isolate mx-auto max-w-5xl px-6 pt-28 pb-10 md:pt-40 md:pb-16">
+        <SilkBackdrop />
         <p className="eyebrow text-center">Our story</p>
         <ScrollWords
           className="justify-center text-center font-display text-4xl leading-[1.15] md:text-6xl"

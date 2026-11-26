@@ -7,6 +7,7 @@ import { Reveal } from "@/components/motion";
 import { ChatIcon, GemIcon, TruckIcon } from "@/components/icons";
 import { dbRead, summary, type Product } from "@/lib/db";
 import { discount, imageUrl, rupees } from "@/lib/site";
+import Gold from "@/components/Gold";
 
 async function load(id: string) {
   const db = await dbRead();
@@ -76,7 +77,7 @@ export default async function ProductPage({ params }: PageProps<"/product/[id]">
 
       {related.length > 0 && (
         <section className="mt-32">
-          <h2 className="mb-10 font-display text-4xl md:text-5xl">You may also <span className="italic text-gold-grad">love</span></h2>
+          <h2 className="mb-10 font-display text-4xl md:text-5xl">You may also <Gold>love</Gold></h2>
           <div className="grid grid-cols-2 gap-x-4 gap-y-10 md:gap-x-6 lg:grid-cols-4">
             {related.map((r, i) => <Reveal key={r.id} i={i}><ProductCard p={r} /></Reveal>)}
           </div>

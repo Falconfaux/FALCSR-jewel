@@ -7,7 +7,8 @@ import { useRouter } from "next/navigation";
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform, type MotionValue } from "motion/react";
 import ScrollVelocity from "@/components/ScrollVelocity";
 import CountUp from "@/components/CountUp";
-import SpotlightCard from "@/components/SpotlightCard";
+import BounceCards from "@/components/BounceCards";
+import ScrollStack, { ScrollStackItem } from "@/components/ScrollStack";
 import ProductImage from "@/components/ProductImage";
 import { ArrowIcon, ChatIcon, GemIcon, TruckIcon } from "@/components/icons";
 import { SITE, imageUrl } from "@/lib/site";
@@ -16,6 +17,7 @@ import { WhenNear } from "@/components/motion";
 // WebGL gallery: its code downloads only when the section scrolls near.
 const CircularGallery = dynamic(() => import("@/components/CircularGallery"), { ssr: false });
 import type { ProductSummary } from "@/lib/db";
+import Gold from "@/components/Gold";
 
 /* ------------------------------------------------------------------ */
 /* Marquee whose speed + skew follow scroll velocity                    */
@@ -54,7 +56,7 @@ export function Collections3D({ cats }: { cats: CategoryInfo[] }) {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_60%,rgba(212,175,55,.10),transparent_60%)]" />
         <div className="relative z-10 mb-10 text-center md:mb-14">
           <p className="eyebrow">Explore</p>
-          <h2 className="font-display text-5xl md:text-7xl">Our <span className="italic text-gold-grad">collections</span></h2>
+          <h2 className="font-display text-5xl md:text-7xl">Our <Gold>collections</Gold></h2>
         </div>
 
         <div className="relative [perspective:1600px] [--r:250px] md:[--r:400px]">
@@ -114,28 +116,37 @@ function Dots({ n, active, names }: { n: number; active: MotionValue<number>; na
 /* ------------------------------------------------------------------ */
 /* Banner that swings up from a 3D tilt as it scrolls in               */
 /* ------------------------------------------------------------------ */
-export function BridalBanner({ cover }: { cover: string | null }) {
+export function BridalBanner({ images }: { images: string[] }) {
+  const router = useRouter();
+  const openBridal = () => router.push("/shop?category=Sets");
   const ref = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "center center"] });
   const rotateX = useTransform(scrollYProgress, [0, 1], [38, 0]);
   const scale = useTransform(scrollYProgress, [0, 1], [0.78, 1]);
   const radius = useTransform(scrollYProgress, [0, 1], [80, 32]);
-  const imgY = useTransform(scrollYProgress, [0, 1], ["-12%", "0%"]);
+  const fanY = useTransform(scrollYProgress, [0, 1], [60, 0]);
 
   return (
     <section ref={ref} className="px-4 py-12 md:px-8 md:py-16 [perspective:1400px]">
       <motion.div style={{ rotateX, scale, borderRadius: radius, transformOrigin: "50% 100%" }}
-        className="relative mx-auto flex min-h-[78svh] max-w-7xl items-end overflow-hidden border border-gold/20 bg-[#120d09]">
-        <motion.div style={{ y: imgY }} className="absolute inset-y-[-8%] right-0 w-full md:w-[58%]">
-          <ProductImage src={cover} category="Sets" alt="" className="size-full opacity-60 md:opacity-90" sizes="(max-width: 768px) 100vw, 60vw" />
-        </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-r from-[#120d09] via-[#120d09]/70 to-transparent md:via-[#120d09]/40" />
-        <div className="relative max-w-xl p-8 md:p-16">
+        className="relative mx-auto flex min-h-[78svh] max-w-7xl flex-col-reverse items-center justify-end overflow-hidden border border-gold/20 bg-[radial-gradient(ellipse_at_75%_50%,rgba(212,175,55,.16),transparent_60%),#120d09] md:flex-row md:items-end md:justify-between">
+        <div className="relative max-w-xl self-start p-8 md:self-end md:p-16">
           <p className="eyebrow">The bridal edit</p>
-          <h2 className="font-display text-5xl leading-[0.95] md:text-7xl">Made for your <span className="italic text-gold-grad">big day</span></h2>
+          <h2 className="font-display text-5xl leading-[0.95] md:text-7xl">Made for your <Gold>big day</Gold></h2>
           <p className="mt-5 text-white/65">Statement necklace sets, matching jhumkas and bangles — everything for the bride and the bridesmaids.</p>
           <Link href="/shop?category=Sets" className="btn-gold mt-8 inline-flex items-center gap-2">Shop bridal sets <ArrowIcon /></Link>
         </div>
+        {/* A fanned deck of bridal pieces that bounces in and spreads on hover (React Bits BounceCards). */}
+        <motion.div style={{ y: fanY }} className="relative mt-10 md:mt-0 md:mr-10 md:self-center">
+          <div className="md:hidden">
+            <BounceCards images={images} containerWidth={320} containerHeight={230} cardSize={140} spread={52} pushDistance={70}
+              borderWidth={3} borderColor="#d4af37" radius={18} onCardClick={openBridal} />
+          </div>
+          <div className="hidden md:block">
+            <BounceCards images={images} containerWidth={560} containerHeight={420} cardSize={230} spread={95} pushDistance={150}
+              borderWidth={4} borderColor="#d4af37" radius={24} onCardClick={openBridal} />
+          </div>
+        </motion.div>
       </motion.div>
     </section>
   );
@@ -154,7 +165,7 @@ export function Gallery({ products }: { products: ProductSummary[] }) {
       <div className="mx-auto mb-6 flex max-w-7xl items-end justify-between px-6">
         <div>
           <p className="eyebrow">The gallery</p>
-          <h2 className="font-display text-5xl md:text-6xl">Drag to <span className="italic text-gold-grad">explore</span></h2>
+          <h2 className="font-display text-5xl md:text-6xl">Drag to <Gold>explore</Gold></h2>
         </div>
         <p className="hidden max-w-xs text-sm text-white/50 md:block">Drag or swipe through the collection. Tap the centre piece to open it.</p>
       </div>
@@ -199,21 +210,27 @@ export function Stats({ designs, collections, from }: { designs: number; collect
           </motion.div>
         ))}
       </div>
-      <div className="mt-14 grid gap-5 md:grid-cols-3">
+      <h2 className="mt-24 mb-4 text-center font-display text-5xl md:text-6xl">Our <Gold>promise</Gold></h2>
+      {/* Cards pin and stack as you scroll (React Bits ScrollStack); page scroll stays native/Lenis. */}
+      <ScrollStack useWindowScroll smoothScroll={false} stackPosition="22%" itemDistance={90} itemStackDistance={26}
+        baseScale={0.88} itemScale={0.035} dimAmount={0.35} className="mx-auto max-w-3xl">
         {SITE.promises.map((p, i) => {
           const Icon = icons[i % icons.length];
           return (
-            <motion.div key={p.title} initial={{ opacity: 0, y: 40, rotateX: 20 }} whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
-              viewport={{ once: true }} transition={{ delay: i * 0.12, duration: 0.9, ease: [0.16, 1, 0.3, 1] }} style={{ transformPerspective: 900 }}>
-              <SpotlightCard spotlightColor="rgba(212,175,55,.22)" className="h-full">
-                <Icon width={28} height={28} className="text-gold" />
-                <h3 className="mt-5 font-display text-2xl">{p.title}</h3>
-                <p className="mt-2 text-sm text-white/55">{p.text}</p>
-              </SpotlightCard>
-            </motion.div>
+            <ScrollStackItem key={p.title}
+              itemClassName="h-64! md:h-72! border border-gold/25 bg-[radial-gradient(ellipse_at_85%_15%,rgba(212,175,55,.22),transparent_55%),linear-gradient(160deg,#1c150d,#0f0b08)]! text-[#f5efe6]! p-8! md:p-12! flex flex-col justify-between">
+              <div className="flex items-center justify-between">
+                <Icon width={34} height={34} className="text-gold" />
+                <span className="font-display text-5xl text-white/15">0{i + 1}</span>
+              </div>
+              <div>
+                <h3 className="font-display text-3xl md:text-4xl">{p.title}</h3>
+                <p className="mt-2 text-white/65">{p.text}</p>
+              </div>
+            </ScrollStackItem>
           );
         })}
-      </div>
+      </ScrollStack>
     </section>
   );
 }

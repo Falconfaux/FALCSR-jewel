@@ -28,6 +28,10 @@ export const placeholderFor = (category: string) =>
 export const imageUrl = (src: string | null | undefined, category: string) =>
   !src ? placeholderFor(category) : src.startsWith("https://") ? src : `/img/${src}`;
 
+/** Small optimized copy of an uploaded photo via Next's image optimizer (for decorative card stacks). */
+export const thumb = (src: string, width = 384) =>
+  src.startsWith("https://") ? `/_next/image?url=${encodeURIComponent(src)}&w=${width}&q=75` : imageUrl(src, "");
+
 export const rupees = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 export const discount = (price: number, mrp: number | null) => (mrp && mrp > price ? Math.round((1 - price / mrp) * 100) : 0);

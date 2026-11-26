@@ -6,7 +6,10 @@ import Link from "next/link";
 import { motion, useScroll, useTransform } from "motion/react";
 import ShinyText from "@/components/ShinyText";
 import Magnet from "@/components/Magnet";
-import { ArrowIcon } from "@/components/icons";
+import { ArrowIcon, GemIcon } from "@/components/icons";
+import RotatingText from "@/components/RotatingText";
+import CircularText from "@/components/CircularText";
+import StarBorder from "@/components/StarBorder";
 import { useIdle, useLowPower } from "@/components/motion";
 import { SITE } from "@/lib/site";
 
@@ -52,6 +55,15 @@ export default function Hero() {
             <BlurWords text="turns heads." start={2} className="block italic" wordClassName="text-gold-grad" />
           </h1>
 
+          <p className="mt-5 flex flex-wrap items-baseline gap-x-2 font-display text-2xl text-white/80 md:text-3xl">
+            Made for
+            <RotatingText
+              texts={["weddings", "festivals", "sangeet nights", "everyday glow"]}
+              effect="slide" rotationInterval={2600} staggerDuration={0.025} staggerFrom="first"
+              mainClassName="italic text-gold" splitLevelClassName="overflow-hidden pb-1"
+            />
+          </p>
+
           <motion.p initial={{ y: 16 }} animate={{ y: 0 }} transition={{ delay: 0.3, duration: 0.9 }}
             className="mt-6 max-w-lg text-lg leading-relaxed text-white/65">
             Kundan, temple, polki and American-diamond designs — the look of fine jewellery at a price you&apos;ll love.
@@ -60,13 +72,24 @@ export default function Hero() {
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.9 }}
             className="mt-9 flex flex-wrap items-center gap-4">
             <Magnet padding={60} magnetStrength={4}>
-              <Link href="/shop" className="btn-gold group inline-flex items-center gap-2 px-8 py-4">
+              {/* A star of light travels around the button's edge (React Bits StarBorder). */}
+              <StarBorder as={Link} href="/shop" radius={999} color="#fff6d5" glow={0.8} duration={4}
+                backgroundColor="linear-gradient(120deg,#f6e3a1,#d4af37 45%,#b8892a)" textColor="#0b0908" borderColor="rgba(255,246,213,.35)"
+                className="group px-8 py-4 text-sm shadow-[0_10px_40px_-12px_rgba(212,175,55,.6)]">
                 Shop the collection <ArrowIcon className="transition group-hover:translate-x-1" />
-              </Link>
+              </StarBorder>
             </Magnet>
             <Link href="/shop?category=Sets" className="btn-ghost px-7 py-4 text-sm">Bridal sets</Link>
           </motion.div>
         </div>
+      </motion.div>
+
+      {/* Spinning seal (React Bits CircularText), desktop only. */}
+      <motion.div style={{ opacity }} className="absolute right-[6%] bottom-10 hidden lg:block">
+        <CircularText text="HANDPICKED ✦ IMITATION JEWELLERY ✦ " size={130} fontSize={11} letterSpacing={3} spinDuration={22}
+          color="#d4af37" ring ringColor="rgba(212,175,55,.25)" onHover="speedUp">
+          <GemIcon width={26} height={26} className="text-gold" />
+        </CircularText>
       </motion.div>
 
       <motion.div style={{ opacity }}

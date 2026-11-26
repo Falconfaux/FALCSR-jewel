@@ -3,6 +3,8 @@ import ShopFilters, { type ShopParams } from "@/components/ShopFilters";
 import { Reveal } from "@/components/motion";
 import { CATEGORIES, MAX_PRICES, SORTS } from "@/lib/site";
 import { dbRead, summary, type Product } from "@/lib/db";
+import Gold from "@/components/Gold";
+import { RaysBackdrop } from "@/components/Ambient";
 
 export const metadata = { title: "Shop" };
 
@@ -37,11 +39,12 @@ export default async function Shop({ searchParams }: PageProps<"/shop">) {
   )).map(summary);
 
   return (
-    <div className="page">
+    <div className="page relative isolate">
+      <RaysBackdrop />
       <header className="mb-10">
         <p className="eyebrow">{params.category ? "Collection" : "The shop"}</p>
         <h1 className="font-display text-6xl md:text-8xl">
-          {params.category ?? <>All <span className="italic text-gold-grad">jewellery</span></>}
+          {params.category ?? <>All <Gold>jewellery</Gold></>}
         </h1>
       </header>
       <ShopFilters params={params} count={products.length} />

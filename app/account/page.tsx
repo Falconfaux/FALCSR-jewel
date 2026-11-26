@@ -2,6 +2,7 @@ import { logout } from "@/app/actions";
 import OrderList from "@/components/OrderList";
 import { requireUser } from "@/lib/auth";
 import { dbRead, type Order, type OrderItem } from "@/lib/db";
+import Gold from "@/components/Gold";
 
 export const metadata = { title: "My account" };
 
@@ -17,7 +18,7 @@ export default async function Account({ searchParams }: PageProps<"/account">) {
       <div className="flex items-center justify-between">
         <div>
           <p className="eyebrow">My account</p>
-          <h1 className="font-display text-5xl md:text-6xl">Hello, <span className="italic text-gold-grad">{user.name.split(" ")[0]}</span></h1>
+          <h1 className="font-display text-5xl md:text-6xl">Hello, <Gold>{user.name.split(" ")[0]}</Gold></h1>
           <p className="text-white/50">{user.email}</p>
         </div>
         <form action={logout}><button className="chip">Log out</button></form>

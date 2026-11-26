@@ -8,6 +8,7 @@ import { placeOrder } from "@/app/actions";
 import ProductImage from "@/components/ProductImage";
 import { Stepper, useCartLines } from "@/components/CartDrawer";
 import { rupees } from "@/lib/site";
+import Money from "@/components/Money";
 import { cart, setQty } from "@/lib/store";
 
 export default function Checkout({ loggedIn }: { loggedIn: boolean }) {
@@ -68,7 +69,7 @@ export default function Checkout({ loggedIn }: { loggedIn: boolean }) {
           <p className="flex justify-between text-white/60"><span>Items</span><span>{lines.reduce((s, l) => s + l.qty, 0)}</span></p>
           <p className="flex justify-between text-white/60"><span>Payment</span><span>Cash on Delivery</span></p>
           <p className="flex items-baseline justify-between border-t border-white/10 pt-3 text-lg">
-            <span>Total</span><span className="font-display text-3xl text-gold-grad">{rupees(total)}</span>
+            <span>Total</span><Money value={total} className="font-display text-3xl text-gold" />
           </p>
         </div>
 
